@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>План заучивания Корана — Генератор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            font-size: 12pt;
+            line-height: 1.5;
+            background: #f5f5f5;
+        }
+
+        .setup-form {
+            max-width: 550px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .setup-form h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 20pt;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            font-size: 12pt;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #333;
+            outline: none;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 10pt;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 10pt;
+        }
+
+        .info-box.auto-detected {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 14pt;
+            font-weight: bold;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #555;
+        }
+
+        .tables-container {
+            display: none;
+        }
+
+        .print-btn {
+            display: block;
+            max-width: 300px;
+            margin: 20px auto;
+            padding: 15px 30px;
+            font-size: 14pt;
+            font-weight: bold;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .print-btn:hover {
+            background: #555;
+        }
+
+        .back-btn {
+            display: block;
+            max-width: 300px;
+            margin: 10px auto;
+            padding: 12px 30px;
+            font-size: 12pt;
+            background: #fff;
+            color: #333;
+            border: 2px solid #333;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .page {
+            background: #fff;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            page-break-after: always;
+        }
+
+        .page:last-of-type {
+            page-break-after: avoid;
+        }
+
+        .page.rtl {
+            direction: rtl;
+            font-family: 'Traditional Arabic', 'Simplified Arabic', Arial, sans-serif;
+        }
+
+        h1.page-title {
+            text-align: center;
+            font-size: 18pt;
+            margin-bottom: 15px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            padding: 12px;
+            border: 2px solid #333;
+            flex-wrap: wrap;
+        }
+
+        .header-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10pt;
+        }
+
+        .header-value {
+            font-weight: bold;
+            border-bottom: 2px solid #333;
+            padding: 0 6px;
+        }
+
+        .week-title {
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 13pt;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f0f0f0;
+            border: 1px solid #333;
+            padding: 8px 4px;
+            font-size: 8pt;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        td {
+            border: 1px solid #333;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 8pt;
+        }
+
+        .day-num {
+            font-weight: bold;
+            width: 35px;
+            background: #f9f9f9;
+        }
+
+        .exam-row {
+            background: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .exam-cell {
+            font-size: 9pt;
+        }
+
+        .rest-row {
+            background: #f0f8ff;
+        }
+
+        .checkbox-col {
+            width: 30px;
+        }
+
+        .checkbox-box {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #333;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 8px;
+            border: 1px solid #333;
+            font-size: 8pt;
+        }
+
+        .info-section {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #333;
+            font-size: 8pt;
+        }
+
+        .info-section h3 {
+            font-size: 10pt;
+            margin-bottom: 8px;
+        }
+
+        .info-section ul {
+            margin-left: 18px;
+        }
+
+        .page.rtl .info-section ul {
+            margin-left: 0;
+            margin-right: 18px;
+        }
+
+        .info-section li {
+            margin-bottom: 4px;
+        }
+
+        .info-section .note {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #999;
+            font-style: italic;
+        }
+
+        .system-badge {
+            display: inline-block;
+            background: #333;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 9pt;
+            margin-left: 10px;
+        }
+
+        .page.rtl .system-badge {
+            margin-left: 0;
+            margin-right: 10px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .setup-form,
+            .print-btn,
+            .back-btn {
+                display: none !important;
+            }
+
+            .tables-container {
+                display: block !important;
+            }
+
+            .page {
+                box-shadow: none;
+                margin: 0;
+                padding: 15px;
+                max-width: 100%;
+                page-break-after: always;
+            }
+
+            .page:last-of-type {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="setup-form" id="setupForm">
+        <h1>📖 План заучивания Корана</h1>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Язык таблицы:</label>
+                <select id="language">
+                    <option value="ru">Русский</option>
+                    <option value="ar">العربية (Арабский)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Стиль цифр:</label>
+                <select id="numerals">
+                    <option value="western">123 (Западные)</option>
+                    <option value="arabic">١٢٣ (Арабские)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Направление заучивания:</label>
+            <select id="direction">
+                <option value="forward">Прямое (от начала к концу: 1 → 604)</option>
+                <option value="backward">Обратное (с конца к началу: 604 → 1)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Уже выучено (диапазон страниц):</label>
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="number" id="knownFrom" placeholder="С какой" min="1" max="604" value="3" oninput="updateRecommendation()">
+                </div>
+                <div class="form-group">
+                    <input type="number" id="knownTo" placeholder="По какую" min="1" max="604" value="20" oninput="updateRecommendation()">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>С какой страницы начинать повторение:</label>
+            <input type="number" id="reviewFrom" placeholder="Например: 3" min="1" max="604" value="3">
+        </div>
+
+        <div class="form-group">
+            <label>Следующая новая страница:</label>
+            <input type="number" id="newPage" placeholder="Например: 21" min="1" max="604" value="21">
+        </div>
+
+        <div class="form-group">
+            <label>Сколько учить в день:</label>
+            <select id="dailyAmount">
+                <option value="0.5">Полстраницы (½)</option>
+                <option value="1">Одна страница</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Круг повторения (в днях):</label>
+            <input type="number" id="cycleLength" placeholder="Например: 7 или 10" min="2" max="60" value="7" oninput="updateRecommendation()">
+            <small>Укажите любое количество дней в одном цикле</small>
+        </div>
+
+        <div class="form-group">
+            <label>Система повторения:</label>
+            <select id="reviewSystem">
+                <option value="pages">По страницам (до 2 джузов)</option>
+                <option value="juz">По джузам (2+ джузов)</option>
+            </select>
+            <small>«По джузам» = каждый день повторяешь 1 джуз целиком</small>
+        </div>
+
+        <div id="recommendationBox" class="info-box auto-detected">
+            📊 <strong>Авто-рекомендация:</strong> <span id="recommendationText">Загрузка...</span>
+        </div>
+
+        <button class="btn" onclick="generateTables()">Создать план</button>
+    </div>
+
+    <div class="tables-container" id="tablesContainer">
+        <button class="print-btn" onclick="window.print()">🖨️ Распечатать</button>
+        <button class="back-btn" onclick="goBack()">← Вернуться к настройкам</button>
+        
+        <div id="tablesContent"></div>
+    </div>
+
+    <script>
+        const translations = {
+            ru: {
+                title: '📖 План заучивания Корана',
+                learned: 'Выучено:',
+                goal: 'Цель:',
+                pace: 'Темп:',
+                cycle: 'Круг:',
+                days: 'дн.',
+                pagePerDay: 'стр./день',
+                week: 'ЦИКЛ',
+                pages: 'стр.',
+                total: 'Итого:',
+                day: 'День',
+                hifz: 'Хифз (новое)',
+                nearReview: 'Ближнее повт.',
+                farReview: 'Дальнее повт.',
+                juzReview: 'Джуз дня',
+                prep: 'Подготовка',
+                exam: 'ЭКЗАМЕН:',
+                examPart: 'ЭКЗАМЕН (часть):',
+                byHeart: 'наизусть',
+                rest: 'Отдых / доп. повторение',
+                upper: 'верхняя половина',
+                lower: 'нижняя половина',
+                times15: 'прочитать 15 раз',
+                page: 'страница',
+                juz: 'джуз',
+                dailySchedule: 'Ежедневный порядок:',
+                afterFajr: 'После Фаджра:',
+                hifzNew: 'Хифз — заучивание нового',
+                afterDhuhr: 'После Зухра/Асра:',
+                nearReviewDesc: 'Ближнее повторение (эта неделя)',
+                afterAsr: 'После Асра:',
+                juzReviewDesc: 'Повторение джуза дня (целиком)',
+                afterMaghrib: 'После Магриба:',
+                farReviewDesc: 'Дальнее повторение (старый багаж)',
+                beforeSleep: 'Перед сном:',
+                prepDesc: 'Подготовка — чтение 15 раз + слушать',
+                examDay: 'День экзамена:',
+                examDayDesc: 'Рассказать всё наизусть',
+                pageAbbr: 'стр.',
+                juzAbbr: 'дж.',
+                bigVolumeNote: '⚠️ При большом объёме (2+ джуза): разделите экзамен на 2 сессии или 2 дня.',
+                juzSystemNote: '📖 Система «Джуз в день»: каждый день повторяй 1 джуз целиком по кругу. Это сохраняет связность текста.',
+                twoWeekNote: '📅 Множественные циклы: равномерно распределяйте нагрузку.'
+            },
+            ar: {
+                title: '📖 جدول حفظ القرآن الكريم',
+                learned: 'المحفوظ:',
+                goal: 'الهدف:',
+                pace: 'الورد:',
+                cycle: 'الدورة:',
+                days: 'يوم',
+                pagePerDay: 'ص/يوم',
+                week: 'الدورة',
+                pages: 'ص',
+                total: 'المجموع:',
+                day: 'اليوم',
+                hifz: 'الحفظ',
+                nearReview: 'المراجعة القريبة',
+                farReview: 'المراجعة البعيدة',
+                juzReview: 'جزء اليوم',
+                prep: 'التحضير',
+                exam: 'الاختبار:',
+                examPart: 'الاختبار (جزء):',
+                byHeart: 'غيباً',
+                rest: 'راحة / مراجعة إضافية',
+                upper: 'النصف العلوي',
+                lower: 'النصف السفلي',
+                times15: 'القراءة ١٥ مرة',
+                page: 'صفحة',
+                juz: 'جزء',
+                dailySchedule: 'البرنامج اليومي:',
+                afterFajr: 'بعد الفجر:',
+                hifzNew: 'الحفظ الجديد',
+                afterDhuhr: 'بعد الظهر:',
+                nearReviewDesc: 'المراجعة القريبة (حفظ هذا الأسبوع)',
+                afterAsr: 'بعد العصر:',
+                juzReviewDesc: 'مراجعة جزء اليوم (كاملاً)',
+                afterMaghrib: 'بعد المغرب:',
+                farReviewDesc: 'المراجعة البعيدة (المحفوظ القديم)',
+                beforeSleep: 'قبل النوم:',
+                prepDesc: 'التحضير — قراءة ١٥ مرة + الاستماع',
+                examDay: 'يوم الاختبار:',
+                examDayDesc: 'تسميع جميع المحفوظ',
+                pageAbbr: 'ص',
+                juzAbbr: 'ج',
+                bigVolumeNote: '⚠️ عند كثرة المحفوظ (جزأن+): قسّم الاختبار على جلستين أو يومين.',
+                juzSystemNote: '📖 نظام «جزء في اليوم»: راجع جزءاً كاملاً كل يوم بالتناوب. هذا يحافظ على ترابط النص.',
+                twoWeekNote: '📅 دورة متكررة: وزّع الجهد بشكل متوازٍ.'
+            }
+        };
+
+        const arabicWeekNames = {
+            1: 'الأولى',
+            2: 'الثانية',
+            3: 'الثالثة',
+            4: 'الرابعة'
+        };
+
+        function toArabicNumerals(num) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).split('').map(d => arabicDigits[parseInt(d)] || d).join('');
+        }
+
+        function formatNumber(num, useArabic) {
+            return useArabic ? toArabicNumerals(num) : String(num);
+        }
+
+        function updateRecommendation() {
+            const knownFrom = parseInt(document.getElementById('knownFrom').value) || 3;
+            const knownTo = parseInt(document.getElementById('knownTo').value) || 20;
+            const totalPages = Math.abs(knownTo - knownFrom) + 1;
+            const juzCount = Math.ceil(totalPages / 20);
+
+            let recommendation = '';
+            let suggestedSystem = 'pages';
+
+            if (totalPages <= 40) {
+                recommendation = `${totalPages} стр. (~${juzCount} джуз) → Рекомендуется круг 7 дней, система «по страницам»`;
+                suggestedSystem = 'pages';
+            } else if (totalPages <= 100) {
+                recommendation = `${totalPages} стр. (~${juzCount} джузов) → Рекомендуется круг 7 дней, система «по джузам» (1 джуз/день)`;
+                suggestedSystem = 'juz';
+            } else if (totalPages <= 200) {
+                recommendation = `${totalPages} стр. (~${juzCount} джузов) → Рекомендуется круг 7 дней, система «по джузам» (1 джуз/день)`;
+                suggestedSystem = 'juz';
+            } else {
+                recommendation = `${totalPages} стр. (~${juzCount} джузов) → Рекомендуется круг 7 дней, система «по джузам» (1.5-2 джуза/день)`;
+                suggestedSystem = 'juz';
+            }
+
+            document.getElementById('recommendationText').textContent = recommendation;
+            document.getElementById('reviewSystem').value = suggestedSystem;
+        }
+
+        function generateTables() {
+            const language = document.getElementById('language').value;
+            const numerals = document.getElementById('numerals').value;
+            const direction = document.getElementById('direction').value;
+            const knownFrom = parseInt(document.getElementById('knownFrom').value);
+            const knownTo = parseInt(document.getElementById('knownTo').value);
+            const reviewFrom = parseInt(document.getElementById('reviewFrom').value);
+            const newPage = parseInt(document.getElementById('newPage').value);
+            const dailyAmount = parseFloat(document.getElementById('dailyAmount').value);
+            const cycleLength = parseInt(document.getElementById('cycleLength').value);
+            const reviewSystem = document.getElementById('reviewSystem').value;
+
+            if (isNaN(knownFrom) || isNaN(knownTo) || isNaN(reviewFrom) || isNaN(newPage) || isNaN(cycleLength) || cycleLength < 2) {
+                alert('Пожалуйста, корректно заполните все поля (круг должен быть от 2 дней)');
+                return;
+            }
+
+            const t = translations[language];
+            const useArabicNumerals = (numerals === 'arabic');
+            const isRTL = (language === 'ar');
+            
+            const studyDays = cycleLength - 1; 
+            const weeklyPages = dailyAmount * studyDays;
+            const dailyText = dailyAmount === 0.5 ? '½' : formatNumber(1, useArabicNumerals);
+            
+            const weeksToGenerate = Math.max(1, Math.round(30 / cycleLength));
+
+            let html = '';
+            let currentNewPage = newPage;
+            let currentKnownTo = knownTo;
+            const dirStep = direction === 'forward' ? 1 : -1;
+
+            for (let cycle = 1; cycle <= weeksToGenerate; cycle++) {
+                const cycleStartPage = currentNewPage;
+                const cycleEndPage = currentNewPage + (dirStep * (weeklyPages - 1));
+
+                html += generateCyclePage(
+                    cycle,
+                    reviewFrom,
+                    currentKnownTo,
+                    cycleEndPage,
+                    dailyText,
+                    cycleStartPage,
+                    cycleEndPage,
+                    dailyAmount,
+                    reviewFrom,
+                    t,
+                    useArabicNumerals,
+                    isRTL,
+                    language,
+                    cycleLength,
+                    reviewSystem,
+                    direction
+                );
+
+                currentKnownTo = cycleEndPage;
+                currentNewPage = cycleEndPage + dirStep;
+            }
+
+            document.getElementById('tablesContent').innerHTML = html;
+            document.getElementById('setupForm').style.display = 'none';
+            document.getElementById('tablesContainer').style.display = 'block';
+        }
+
+        function generateCyclePage(cycleNum, reviewFrom, knownTo, goalPage, dailyText, cycleStart, cycleEnd, dailyAmount, farReviewStart, t, useArabicNumerals, isRTL, language, cycleLength, reviewSystem, direction) {
+            const fn = (n) => formatNumber(n, useArabicNumerals);
+            const pageAbbr = t.pageAbbr;
+            const juzAbbr = t.juzAbbr;
+            const studyDays = cycleLength - 1;
+            const totalDays = cycleLength;
+
+            const dirStep = direction === 'forward' ? 1 : -1;
+            const totalKnownPages = Math.abs(knownTo - farReviewStart) + 1;
+            const juzCount = Math.ceil(totalKnownPages / 20);
+
+            let rows = '';
+            let currentPage = cycleStart;
+            let farReviewCurrent = farReviewStart;
+
+            const reviewPerDay = reviewSystem === 'juz' 
+                ? 20 
+                : Math.ceil(totalKnownPages / studyDays);
+
+            let currentJuz = 1;
+
+            for (let day = 1; day <= totalDays; day++) {
+                let hifz = '';
+                let near = '';
+                let far = '';
+                let prep = '';
+                let isExamDay = (day === totalDays);
+
+                if (isExamDay) {
+                    const examStart = farReviewStart;
+                    const examEnd = cycleEnd;
+                    
+                    const times15 = useArabicNumerals ? '×١٥' : '×15';
+                    const nextPrepPage = cycleEnd + dirStep;
+                    const examPrep = dailyAmount === 0.5
+                        ? `${pageAbbr} ${fn(nextPrepPage)} ↑ ${times15}`
+                        : `${pageAbbr} ${fn(nextPrepPage)} ${times15}`;
+
+                    rows += `
+                        <tr class="exam-row">
+                            <td class="day-num">${fn(day)}</td>
+                            <td colspan="3" class="exam-cell">${t.exam} ${pageAbbr} ${fn(examStart)}–${fn(examEnd)} ${t.byHeart}</td>
+                            <td>${examPrep}</td>
+                            <td><div class="checkbox-box"></div></td>
+                        </tr>
+                    `;
+                    continue;
+                }
+
+                if (dailyAmount === 0.5) {
+                    const isUpper = (day % 2 === 1);
+                    const pageNum = dirStep === 1 ? Math.ceil(currentPage) : Math.floor(currentPage);
+
+                    hifz = isUpper 
+                        ? `${pageAbbr} ${fn(pageNum)} ↑`
+                        : `${pageAbbr} ${fn(pageNum)} ↓`;
+                    
+                    currentPage += (0.5 * dirStep);
+
+                    if (day === 1) {
+                        near = '—';
+                    } else {
+                        const learnedHalves = day - 1;
+                        const fullPages = Math.floor(learnedHalves / 2);
+                        if (fullPages > 0) {
+                            const nearEndPage = cycleStart + dirStep * (fullPages - 1);
+                            near = `${pageAbbr} ${fn(cycleStart)}–${fn(nearEndPage)}`;
+                            if (learnedHalves % 2 === 1) {
+                                near += ` + ${fn(cycleStart + dirStep * fullPages)}↑`;
+                            }
+                        } else {
+                            near = `${pageAbbr} ${fn(cycleStart)} ↑`;
+                        }
+                    }
+
+                    const times15 = useArabicNumerals ? '×١٥' : '×15';
+                    if (day < studyDays) {
+                        const nextIsUpper = (day % 2 === 0);
+                        const nextPage = dirStep === 1 ? Math.ceil(currentPage) : Math.floor(currentPage);
+                        prep = nextIsUpper 
+                            ? `${pageAbbr} ${fn(nextPage)} ↑ ${times15}` 
+                            : `${pageAbbr} ${fn(nextPage)} ↓ ${times15}`;
+                    } else {
+                        prep = '—';
+                    }
+                } else {
+                    hifz = `${pageAbbr} ${fn(currentPage)}`;
+                    
+                    near = day === 1 
+                        ? '—' 
+                        : `${pageAbbr} ${fn(cycleStart)}–${fn(currentPage - dirStep)}`;
+
+                    const times15 = useArabicNumerals ? '×١٥' : '×15';
+                    prep = day < studyDays 
+                        ? `${pageAbbr} ${fn(currentPage + dirStep)} ${times15}`
+                        : '—';
+                    
+                    currentPage += dirStep;
+                }
+
+                if (reviewSystem === 'juz') {
+                    const juzStartPage = farReviewStart + dirStep * (currentJuz - 1) * 20;
+                    const rawJuzEnd = juzStartPage + dirStep * 19;
+                    const juzEndPage = dirStep === 1 
+                        ? Math.min(rawJuzEnd, knownTo) 
+                        : Math.max(rawJuzEnd, knownTo);
+
+                    far = `${juzAbbr} ${fn(currentJuz)} (${pageAbbr} ${fn(juzStartPage)}–${fn(juzEndPage)})`;
+                    currentJuz++;
+                    if (currentJuz > juzCount) currentJuz = 1;
+                } else {
+                    const rawFarEnd = farReviewCurrent + dirStep * (reviewPerDay - 1);
+                    const farEnd = dirStep === 1 
+                        ? Math.min(rawFarEnd, knownTo) 
+                        : Math.max(rawFarEnd, knownTo);
+
+                    far = `${pageAbbr} ${fn(farReviewCurrent)}–${fn(farEnd)}`;
+                    farReviewCurrent = farEnd + dirStep;
+                    
+                    const isExceeded = dirStep === 1 
+                        ? farReviewCurrent > knownTo 
+                        : farReviewCurrent < knownTo;
+
+                    if (isExceeded) {
+                        farReviewCurrent = farReviewStart;
+                    }
+                }
+
+                rows += `
+                    <tr>
+                        <td class="day-num">${fn(day)}</td>
+                        <td>${hifz}</td>
+                        <td>${near}</td>
+                        <td>${far}</td>
+                        <td>${prep}</td>
+                        <td><div class="checkbox-box"></div></td>
+                    </tr>
+                `;
+            }
+
+            const times15Legend = useArabicNumerals ? '×١٥' : '×15';
+            const cycleName = language === 'ar' 
+                ? `${t.week} ${arabicWeekNames[cycleNum] || fn(cycleNum)}`
+                : `ЦИКЛ ${fn(cycleNum)} (${fn(cycleLength)} ${t.days})`;
+
+            const systemBadge = reviewSystem === 'juz' 
+                ? (language === 'ar' ? 'نظام الجزء' : 'Джуз/день')
+                : (language === 'ar' ? 'نظام الصفحات' : 'Страницы');
+
+            let noteText = t.bigVolumeNote;
+            if (reviewSystem === 'juz') {
+                noteText = t.juzSystemNote;
+            }
+
+            const farReviewLabel = reviewSystem === 'juz' ? t.juzReview : t.farReview;
+
+            return `
+                <div class="page ${isRTL ? 'rtl' : ''}">
+                    <h1 class="page-title">${t.title} <span class="system-badge">${systemBadge}</span></h1>
+
+                    <div class="header-info">
+                        <div class="header-field">
+                            <span>${t.learned}</span>
+                            <span class="header-value">${pageAbbr} ${fn(farReviewStart)}–${fn(knownTo)}</span>
+                        </div>
+                        <div class="header-field">
+                            <span>${t.goal}</span>
+                            <span class="header-value">${pageAbbr} ${fn(goalPage)}</span>
+                        </div>
+                        <div class="header-field">
+                            <span>${t.pace}</span>
+                            <span class="header-value">${dailyText}</span>
+                            <span>${t.pagePerDay}</span>
+                        </div>
+                        <div class="header-field">
+                            <span>${t.cycle}</span>
+                            <span class="header-value">${fn(cycleLength)}</span>
+                            <span>${t.days}</span>
+                        </div>
+                    </div>
+
+                    <div class="week-title">${cycleName} — ${pageAbbr} ${fn(cycleStart)}–${fn(cycleEnd)} | ${t.total} ${pageAbbr} ${fn(farReviewStart)}–${fn(cycleEnd)}</div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>${t.day}</th>
+                                <th>${t.hifz}</th>
+                                <th>${t.nearReview}</th>
+                                <th>${farReviewLabel}</th>
+                                <th>${t.prep}</th>
+                                <th class="checkbox-col">✓</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+
+                    <div class="legend">
+                        <span><b>↑</b> = ${t.upper}</span>
+                        <span><b>↓</b> = ${t.lower}</span>
+                        <span><b>${times15Legend}</b> = ${t.times15}</span>
+                        <span><b>${pageAbbr}</b> = ${t.page}</span>
+                        ${reviewSystem === 'juz' ? `<span><b>${juzAbbr}</b> = ${t.juz}</span>` : ''}
+                    </div>
+
+                    <div class="info-section">
+                        <h3>${t.dailySchedule}</h3>
+                        <ul>
+                            <li><b>${t.afterFajr}</b> ${t.hifzNew}</li>
+                            <li><b>${t.afterDhuhr}</b> ${t.nearReviewDesc}</li>
+                            ${reviewSystem === 'juz' ? `<li><b>${t.afterAsr}</b> ${t.juzReviewDesc}</li>` : ''}
+                            <li><b>${t.afterMaghrib}</b> ${t.farReviewDesc}</li>
+                            <li><b>${t.beforeSleep}</b> ${t.prepDesc}</li>
+                            <li><b>${t.examDay}</b> ${t.examDayDesc}</li>
+                        </ul>
+                        <div class="note">${noteText}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function goBack() {
+            document.getElementById('setupForm').style.display = 'block';
+            document.getElementById('tablesContainer').style.display = 'none';
+        }
+
+        // Инициализация
+        updateRecommendation();
+    </script>
+
+</body>
+</html>
